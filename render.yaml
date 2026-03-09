@@ -1,0 +1,28 @@
+services:
+  # Backend API
+  - type: web
+    name: amazon-dashboard-api
+    env: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATA_DIR
+        value: /data
+    disk:
+      name: dashboard-data
+      mountPath: /data
+      sizeGB: 1
+
+  # Frontend
+  - type: web
+    name: amazon-dashboard-ui
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: build
+    envVars:
+      - key: REACT_APP_API_URL
+        value: https://amazon-dashboard-api.onrender.com
